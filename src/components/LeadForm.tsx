@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -42,8 +43,11 @@ export const LeadForm = () => {
     setIsSubmitting(true);
     
     try {
-      // Simula envio (aqui você conectaria com backend)
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const { error } = await supabase.functions.invoke('send-lead-email', {
+        body: data
+      });
+
+      if (error) throw error;
       
       console.log("Lead capturado:", data);
       
@@ -54,6 +58,7 @@ export const LeadForm = () => {
       
       reset();
     } catch (error) {
+      console.error("Erro ao enviar:", error);
       toast({
         title: "Erro ao enviar formulário",
         description: "Por favor, tente novamente.",
